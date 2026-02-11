@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a href="{% url 'market:home' %}" class="btn btn-outline-light btn-sm">← Back</a>
+
+  <a href="{% url 'market:technical_analysis' symbol %}" class="btn btn-outline-info btn-sm">
+    Technical Analysis →
+  </a>
+
+  <a href="{% url 'market:lstm' symbol %}" class="btn btn-outline-warning btn-sm">
+    LSTM →
+  </a>
+
+  <a href="{% url 'market:onchain_sentiment' symbol %}" class="btn btn-outline-warning btn-sm">
+    On-Chain & Sentiment →
+  </a>
+</div>
+
+<h2 class="mb-3">{{ symbol }}</h2>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <label class="text-light">From</label>
+    <input type="date" name="start" value="{{ start }}" class="form-control form-control-sm">
+  </div>
+  <div class="col-auto">
+    <label class="text-light">To</label>
+    <input type="date" name="end" value="{{ end }}" class="form-control form-control-sm">
+  </div>
+  <div class="col-auto align-self-end">
+    <button class="btn btn-primary btn-sm">Apply</button>
+  </div>
+</form>
+
+<div class="mb-4 d-flex gap-2 flex-wrap">
+  <a class="btn btn-outline-light btn-sm" href="?preset=7d">7d</a>
+  <a class="btn btn-outline-light btn-sm" href="?preset=30d">30d</a>
+  <a class="btn btn-outline-light btn-sm" href="?preset=90d">90d</a>
+  <a class="btn btn-outline-light btn-sm" href="?preset=1y">1y</a>
+</div>
+
+<!-- LIVE PRICE -->
+<div class="card bg-black text-light p-3 mb-3">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <div>
+      <div class="text-secondary small">Live price</div>
+      <h3 class="mb-0">
+        <span id="livePriceValue" class="fw-bold">Loading...</span>
+        <span>USDT</span>
+        <small id="liveBadge" class="text-success" style="display:none;">(live)</small>
+      </h3>
+      <div class="text-secondary small mt-1">
+        {% if last %}Last close in DB: {{ last.close }} USDT{% else %}No DB data{% endif %}
+      </div>
+      <div class="text-secondary small">Updates every 5 seconds</div>
+    </div>
+
+    <button type="button" id="refreshLiveBtn" class="btn btn-success btn-sm">
+      Refresh now
+    </button>
+  </div>
+</div>
+
+<!-- STATS BAR -->
+<div class="card bg-black text-light p-3 mb-4">
+  <div class="row g-3">
+    <div class="col-6 col-md-3">
+      <div class="text-secondary small">Range Low</div>
+      <div class="fs-5 fw-semibold" id="statLow">—</div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="text-secondary small">Range High</div>
+      <div class="fs-5 fw-semibold" id="statHigh">—</div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="text-secondary small">Range Change</div>
+      <div class="fs-5 fw-semibold" id="statChange">—</div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="text-secondary small">Avg Volume</div>
+      <div class="fs-5 fw-semibold" id="statAvgVol">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- PRICE CHART -->
+<div class="card bg-black text-light p-3 mb-4">
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+    <div>
+      <h5 class="mb-0">Price chart</h5>
+      <div class="text-secondary small">Close + SMA20 + EMA20</div>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+      <button class="btn btn-outline-info btn-sm" type="button" id="toggleModeBtn">
+        Mode: Close
+      </button>
+      <button class="btn btn-outline-light btn-sm" type="button" id="toggleMABtn">
+        MAs: ON
+      </button>
+    </div>
+  </div>
+
+  <div style="height: 360px;">
+    <canvas id="priceChart"></canvas>
+  </div>
+</div>
+
+<!-- OVERVIEW -->
+<h4>Overview (last day)</h4>
+{% if last %}
+<table class="table table-dark table-sm mb-4">
+  <tr>
+    <th>Date</th><td>{{ last.date }}</td>
+  </tr>
+  <tr>
+    <th>Open</th><td>{{ last.open }}</td>
+    <th>High</th><td>{{ last.high }}</td>
+  </tr>
+  <tr>
+    <th>Low</th><td>{{ last.low }}</td>
+    <th>Close</th><td>{{ last.close }}</td>
+  </tr>
+  <tr>
+    <th>Volume</th><td>{{ last.volume }}</td>
+    <th>Quote Volume</th><td>{{ last.quote_volume }}</td>
+  </tr>
+</table>
+{% endif %}
+
+<!-- VOLUME CHART -->
+<div class="card bg-black text-light p-3 mb-4">
+  <h5 class="mb-2">Volume & Quote Volume</h5>
+  <div style="height: 340px;">
+    <canvas id="volumeChart"></canvas>
+  </div>
+</div>
+
+<!-- TABLE -->
+<h4>Selected range data</h4>
+<table class="table table-dark table-sm">
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Open</th>
+      <th>High</th>
+      <th>Low</th>
+      <th>Close</th>
+      <th>Volume</th>
+      <th>Quote Volume</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.date }}</td>
+      <td>{{ r.open }}</td>
+      <td>{{ r.high }}</td>
+      <td>{{ r.low }}</td>
+      <td>{{ r.close }}</td>
+      <td>{{ r.volume }}</td>
+      <td>{{ r.quote_volume }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // DATA FROM DJANGO
+  const labels = {{ labels|safe }};
+  const closes = {{ closes|safe }}.map(Number);
+  const volumes = {{ volumes|safe }}.map(Number);
+  const quoteVolumes = {{ quote_volumes|safe }}.map(Number);
+
+  // ---------- Helpers ----------
+  const fmt = (n) => Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
+  const avg = (arr) => arr.length ? (arr.reduce((a,b)=>a+b,0)/arr.length) : 0;
+
+  function pctChangeSeries(series) {
+    if (!series.length) return [];
+    const base = series[0];
+    return series.map(v => Number((((v - base) / base) * 100).toFixed(2)));
+  }
+
+  function SMA(series, period) {
+    const out = new Array(series.length).fill(null);
+    for (let i = 0; i < series.length; i++) {
+      if (i + 1 < period) continue;
+      let s = 0;
+      for (let j = i - period + 1; j <= i; j++) s += series[j];
+      out[i] = Number((s / period).toFixed(2));
+    }
+    return out;
+  }
+
+  function EMA(series, period) {
+    const out = new Array(series.length).fill(null);
+    if (series.length < period) return out;
+    const k = 2 / (period + 1);
+    let prev = SMA(series, period)[period - 1];
+    out[period - 1] = prev;
+    for (let i = period; i < series.length; i++) {
+      prev = series[i] * k + prev * (1 - k);
+      out[i] = Number(prev.toFixed(2));
+    }
+    return out;
+  }
+
+  // ---------- Stats bar ----------
+  if (closes.length) {
+    const low = Math.min(...closes);
+    const high = Math.max(...closes);
+    const ch = ((closes[closes.length - 1] - closes[0]) / closes[0]) * 100;
+
+    document.getElementById("statLow").textContent = fmt(low) + " USDT";
+    document.getElementById("statHigh").textContent = fmt(high) + " USDT";
+    document.getElementById("statChange").textContent =
+      (ch >= 0 ? "+" : "") + ch.toFixed(2) + "%";
+    document.getElementById("statAvgVol").textContent = fmt(avg(volumes));
+  }
+
+  // ---------- Price chart mode + MAs ----------
+  let mode = "close"; // close | pct
+  let showMAs = true;
+
+  const pctChanges = pctChangeSeries(closes);
+  const sma20 = SMA(closes, 20);
+  const ema20 = EMA(closes, 20);
+
+  const priceCtx = document.getElementById("priceChart");
+  const priceChart = new Chart(priceCtx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: []
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { labels: { color: "#ddd" } },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const v = ctx.raw;
+              if (v === null || v === undefined) return `${ctx.dataset.label}: —`;
+              if (mode === "pct") return `${ctx.dataset.label}: ${v}%`;
+              return `${ctx.dataset.label}: ${fmt(v)}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: "#aaa", maxRotation: 45, minRotation: 45 },
+          grid: { color: "rgba(255,255,255,0.06)" }
+        },
+        y: {
+          ticks: { color: "#aaa", callback: (v) => mode === "pct" ? v + "%" : v },
+          grid: { color: "rgba(255,255,255,0.06)" }
+        }
+      }
+    }
+  });
+
+  function buildPriceDatasets() {
+    const lastIndex = closes.length - 1;
+
+    const mainSeries = (mode === "pct") ? pctChanges : closes;
+    const mainLabel = (mode === "pct") ? "% Change" : "Close";
+
+    const ds = [{
+      label: mainLabel,
+      data: mainSeries,
+      borderColor: "#00e5ff",
+      borderWidth: 3,
+      tension: 0.35,
+      pointRadius: (ctx) => (ctx.dataIndex === lastIndex ? 4 : 0),
+      pointHoverRadius: 6
+    }];
+
+    if (showMAs && mode === "close") {
+      ds.push({
+        label: "SMA 20",
+        data: sma20,
+        borderColor: "rgba(255,255,255,0.35)",
+        borderWidth: 2,
+        tension: 0.25,
+        pointRadius: 0
+      });
+      ds.push({
+        label: "EMA 20",
+        data: ema20,
+        borderColor: "rgba(255,193,7,0.55)",
+        borderWidth: 2,
+        tension: 0.25,
+        pointRadius: 0
+      });
+    }
+
+    return ds;
+  }
+
+  function renderPriceChart() {
+    priceChart.data.datasets = buildPriceDatasets();
+    priceChart.update();
+  }
+
+  renderPriceChart();
+
+  document.getElementById("toggleModeBtn").addEventListener("click", () => {
+    mode = (mode === "close") ? "pct" : "close";
+    document.getElementById("toggleModeBtn").textContent = "Mode: " + (mode === "close" ? "Close" : "% Change");
+    renderPriceChart();
+  });
+
+  document.getElementById("toggleMABtn").addEventListener("click", () => {
+    showMAs = !showMAs;
+    document.getElementById("toggleMABtn").textContent = "MAs: " + (showMAs ? "ON" : "OFF");
+    renderPriceChart();
+  });
+
+  // ---------- Volume chart ----------
+  new Chart(document.getElementById("volumeChart"), {
+    data: {
+      labels,
+      datasets: [
+        {
+          type: "bar",
+          label: "Volume",
+          data: volumes,
+          yAxisID: "y",
+          backgroundColor: "rgba(255,255,255,0.15)"
+        },
+        {
+          type: "bar",
+          label: "Quote Volume (USDT)",
+          data: quoteVolumes,
+          yAxisID: "y1",
+          backgroundColor: "rgba(0,229,255,0.25)"
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: { legend: { labels: { color: "#ddd" } } },
+      scales: {
+        x: { ticks: { color: "#aaa", maxRotation: 45, minRotation: 45 }, grid: { color: "rgba(255,255,255,0.06)" } },
+        y: { position: "left", ticks: { color: "#aaa" }, grid: { color: "rgba(255,255,255,0.06)" } },
+        y1: { position: "right", grid: { drawOnChartArea: false }, ticks: { color: "#aaa" } }
+      }
+    }
+  });
+
+  // ---------- LIVE PRICE AUTO UPDATE ----------
+  const symbol = "{{ symbol }}";
+
+  async function loadLivePrice() {
+    try {
+      const res = await fetch(`/live-price/${symbol}/`, { cache: "no-store" });
+      const data = await res.json();
+      if (data.price !== null && data.price !== undefined) {
+        document.getElementById("livePriceValue").textContent = Number(data.price).toFixed(2);
+        document.getElementById("liveBadge").style.display = "inline";
+      }
+    } catch (e) {}
+  }
+
+  loadLivePrice();
+  setInterval(loadLivePrice, 5000);
+  document.getElementById("refreshLiveBtn").addEventListener("click", loadLivePrice);
+
+</script>
+{% endblock %}

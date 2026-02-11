@@ -1,0 +1,194 @@
+body {
+    background-color: #111;
+    color: #eee;
+}
+
+/* Картички */
+.card-dark {
+    background-color: #000;
+    border: 1px solid #2b2b2b;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+/* Список во Market */
+.list-item-dark {
+    background-color: #000;
+    border: 1px solid #333;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 10px;
+}
+
+/* Заглавја */
+.page-title {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+/* Back button */
+.btn-back {
+    border-radius: 20px;
+}
+
+/* Hero background (опционално за Market) */
+.market-hero {
+    background-image: url("https://i.imgur.com/Kg6Iv5f.jpg");
+    background-size: cover;
+    background-position: center;
+    padding: 50px 25px;
+    border-radius: 15px;
+    color: white;
+    margin-bottom: 25px;
+    position: relative;
+}
+
+.market-hero h2 {
+    font-size: 36px;
+    font-weight: 700;
+}
+
+.market-hero p {
+    font-size: 18px;
+    opacity: 0.9;
+}
+
+.home-hero {
+    background-image: url("https://warrenbowieandsmith-review.com/wp-content/uploads/2024/06/360_F_581804049_01fHtlIAN04qALcsakH6Nf1EKbPjSkBA.jpg");
+    background-size: inherit;
+    background-position: center;
+    height: 260px;
+    border-radius: 18px;
+    position: relative;
+    margin-bottom: 25px;
+    display: flex;
+    align-items: flex-end;
+    padding: 20px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.5);
+}
+
+.home-hero h2 {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.home-hero p {
+    font-size: 16px;
+    opacity: 0.9;
+    margin-top: 5px;
+}
+
+/* CRYPTO ITEM CARD */
+.crypto-card {
+    background-color: #000;
+    border: 1px solid #333;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 12px;
+    position: relative;
+    transition: 0.2s;
+}
+
+.crypto-card:hover {
+    border-color: #00c17c;
+    transform: translateY(-2px);
+}
+
+/* PRICE COLORS */
+.text-up {
+    color: #27d87a;
+    font-weight: 600;
+}
+
+.text-down {
+    color: #ff5b5b;
+    font-weight: 600;
+}
+
+/* FETCHING OVERLAY */
+.fetch-overlay {
+    background: rgba(0,0,0,0.55);
+    border-radius: 14px;
+    text-align: center;
+    padding: 30px;
+    margin-bottom: 20px;
+}
+.forecast-card {
+    background: linear-gradient(145deg, #151515, #1f1f1f);
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    box-shadow: 0 0 12px rgba(0, 255, 204, 0.05);
+}
+
+.day-label {
+    font-size: 0.85rem;
+    color: #aaa;
+    margin-bottom: 6px;
+}
+
+.forecast-price {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #00ffcc;
+}
+
+.forecast-price span {
+    font-size: 0.85rem;
+    color: #bbb;
+    margin-left: 4px;
+}
+
+/* === Technical Analysis Layout Fix === */
+
+html, body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;
+}
+
+.ta-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+.ta-card {
+    background-color: #000;
+    border: 1px solid #2b2b2b;
+    border-radius: 12px;
+    padding: 15px;
+}
+
+.chart-wrapper {
+    position: relative;
+    width: 100%;
+    min-height: 340px;
+}
+
+.chart-wrapper canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* ===== TA CHART FIX ===== */
+
+.chart-box {
+    position: relative;
+    width: 100%;
+    min-height: 380px;
+}
+
+.chart-box-sm {
+    position: relative;
+    width: 100%;
+    min-height: 220px;
+}
+
+.chart-box canvas,
+.chart-box-sm canvas {
+    width: 100% !important;
+    height: 100% !important;
+}

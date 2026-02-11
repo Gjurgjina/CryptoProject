@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+<div class="market-hero">
+    <h2>Market Data</h2>
+    <p>Browse all cryptocurrencies with full historical CSV analysis.</p>
+</div>
+
+<h3 class="page-title">Available CSV Records</h3>
+
+{% for s in symbols %}
+<div class="list-item-dark d-flex justify-content-between align-items-center">
+    <div>
+        <h5 class="mb-1">{{ s }}</h5>
+        <small class="text-secondary">Historical CSV data available</small>
+    </div>
+
+    <a href="{% url 'market:csv_history' s %}" class="btn btn-success btn-sm">
+        View history
+    </a>
+</div>
+{% endfor %}
+
+{% endblock %}

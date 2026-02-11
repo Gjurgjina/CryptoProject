@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- HERO BACKGROUND SECTION -->
+<div class="home-hero">
+    <div>
+        <h2>Welcome</h2>
+        <p>Track cryptocurrencies in real time</p>
+    </div>
+</div>
+
+<!-- FILTER BUTTONS -->
+<div class="d-flex gap-2 mb-3">
+    <button class="btn btn-success btn-sm">Gainers</button>
+    <button class="btn btn-secondary btn-sm">Losers</button>
+    <button class="btn btn-outline-success btn-sm">24h Vol</button>
+</div>
+
+
+<form method="post" action="{% url 'market:fetch_data' %}" class="mb-3">
+    {% csrf_token %}
+    <button class="btn btn-primary btn-sm">Fetch Data</button>
+</form>
+
+
+<!-- FETCHING OVERLAY -->
+{% if is_fetching %}
+<div class="fetch-overlay">
+    <h3>Fetching market data...</h3>
+    <p>Streaming real-time prices from Binance API.</p>
+</div>
+{% endif %}
+
+<!-- CRYPTO LIST -->
+{% for m in markets %}
+
+<div class="crypto-card">
+
+    <div>
+        <h5 class="mb-0">{{ m.symbol }}</h5>
+        <small class="text-secondary">Crypto Pair</small>
+    </div>
+
+    <div class="position-absolute end-0 top-50 translate-middle-y me-3
+        {% if m.percent > 0 %}text-up{% else %}text-down{% endif %}">
+        {{ m.lastPrice }} USDT <br>
+        <small>({{ m.percent }}%)</small>
+    </div>
+
+    <!-- CLICKABLE LINK -->
+    <a href="{% url 'market:detail' m.symbol %}" class="stretched-link"></a>
+</div>
+
+{% endfor %}
+
+{% endblock %}

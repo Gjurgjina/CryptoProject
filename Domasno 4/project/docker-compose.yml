@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    command: python manage.py runserver 0.0.0.0:8000
+
+  sentiment:
+    build: ./sentiment_microservice
+    ports:
+      - "5002:5002"
+
+  technical:
+    build: ./technical_analysis_microservice
+    ports:
+      - "5004:5004"

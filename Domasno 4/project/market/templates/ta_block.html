@@ -1,0 +1,77 @@
+<div class="card bg-black text-light p-3 mb-3">
+
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+    <h5 class="mb-0">{{ block_title }}</h5>
+
+    {% if block_data.error %}
+      <span class="text-warning small">{{ block_data.error }}</span>
+    {% else %}
+      <span class="badge {% if block_data.signal == 'BUY' %}bg-success{% elif block_data.signal == 'SELL' %}bg-danger{% else %}bg-secondary{% endif %}">
+        {{ block_data.signal }}
+      </span>
+    {% endif %}
+  </div>
+
+  <!-- PRICE -->
+  <div class="chart-box mb-3">
+    <canvas id="price_{{ block_key }}"></canvas>
+  </div>
+
+  <div class="row g-3">
+
+    <div class="col-12 col-lg-6">
+      <div class="card bg-dark text-light p-2">
+        <div class="fw-semibold mb-1">RSI</div>
+        <div class="chart-box-sm">
+          <canvas id="rsi_{{ block_key }}"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="card bg-dark text-light p-2">
+        <div class="fw-semibold mb-1">MACD</div>
+        <div class="chart-box-sm">
+          <canvas id="macd_{{ block_key }}"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="card bg-dark text-light p-2">
+        <div class="fw-semibold mb-1">MACD Histogram</div>
+        <div class="chart-box-sm">
+          <canvas id="hist_{{ block_key }}"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="card bg-dark text-light p-2">
+        <div class="fw-semibold mb-1">Volume</div>
+        <div class="chart-box-sm">
+          <canvas id="vol_{{ block_key }}"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% if not block_data.error %}
+<div class="card bg-black text-light p-3 mb-4">
+  <h6 class="mb-2">Indicators (10)</h6>
+  <div class="table-responsive">
+    <table class="table table-dark table-sm mb-0">
+      <tbody>
+        {% for k,v in block_data.indicators.items %}
+        <tr>
+          <th style="width: 45%">{{ k }}</th>
+          <td class="text-secondary">{{ v }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}

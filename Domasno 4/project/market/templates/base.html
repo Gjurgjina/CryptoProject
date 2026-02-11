@@ -1,0 +1,36 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Crypto App</title>
+
+    <!-- Local Bootstrap -->
+    <link rel="stylesheet" href="{% static 'bootstrap/css/bootstrap.css' %}">
+
+    <!-- Your styling -->
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+
+<body class="bg-dark text-light">
+
+<nav class="navbar navbar-dark bg-black border-bottom mb-4">
+    <div class="container d-flex gap-3">
+        <a href="/" class="navbar-brand">Crypto App</a>
+        <a href="{% url 'market:home' %}" class="nav-link text-light">Home</a>
+    </div>
+</nav>
+
+<div class="container">
+    {% block content %}
+    {% endblock %}
+</div>
+
+<script src="{% static 'bootstrap/js/bootstrap.bundle.js' %}"></script>
+
+{% block scripts %}
+{% endblock %}
+
+</body>
+</html>

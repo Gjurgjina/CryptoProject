@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+
+    <a href="{% url 'market:detail' symbol %}" class="btn btn-outline-light btn-sm mb-3">← Back</a>
+
+    <h2>{{ symbol }} – On-Chain (Coin Metrics)</h2>
+
+    {% if not onchain.available %}
+        <div class="alert alert-warning">
+            On-chain data not available for this asset ({{ onchain.asset }}).
+            {% if onchain.error %}<br><small>{{ onchain.error }}</small>{% endif %}
+        </div>
+    {% else %}
+        <div class="card bg-black text-light p-3 mb-3">
+            <p class="mb-1"><strong>Asset:</strong> {{ onchain.asset }}</p>
+            <p class="mb-1"><strong>Latest date:</strong> {{ onchain.latest.date }}</p>
+        </div>
+
+        <table class="table table-dark table-sm">
+            <tr>
+                <th>Active addresses</th>
+                <td>{{ onchain.latest.active_addresses|default:"On-chain data not available for this asset." }}</td>
+            </tr>
+            <tr>
+                <th>Transactions</th>
+                <td>{{ onchain.latest.transactions|default:"On-chain data not available for this asset." }}</td>
+            </tr>
+            <tr>
+                <th>Hash rate</th>
+                <td>{{ onchain.latest.hash_rate|default:"On-chain data not available for this asset." }}</td>
+            </tr>
+            <tr>
+                <th>NVT (Adj)</th>
+                <td>{{ onchain.latest.nvt|default:"On-chain data not available for this asset." }}</td>
+            </tr>
+            <tr>
+                <th>MVRV</th>
+                <td>{{ onchain.latest.mvrv|default:"On-chain data not available for this asset." }}</td>
+            </tr>
+            <tr>
+                <th>Exchange flows</th>
+                <td class="text-warning">
+                    Not available
+                </td>
+            </tr>
+            <tr>
+                <th>Whale movements</th>
+                <td class="text-warning">
+                    Not available
+                </td>
+            </tr>
+        </table>
+
+        <small class="text-muted">
+            Data source: Coin Metrics Community API (live where available).
+        </small>
+    {% endif %}
+
+    <h4>Analyzed News & Sentiment</h4>
+
+    <ul class="list-group mb-3">
+        {% for item in sentiment.items %}
+            <li class="list-group-item bg-black text-light">
+                <strong>{{ item.sentiment|upper }}</strong>
+                (score: {{ item.score }})
+                <br>
+                <small>{{ item.text }}</small>
+            </li>
+        {% empty %}
+            <li class="list-group-item bg-black text-light">
+                No sentiment data available.
+            </li>
+        {% endfor %}
+    </ul>
+
+    <h4>Combined Signal (On-Chain + Sentiment)</h4>
+
+    <div class="alert alert-info">
+        {{ conclusion }}
+    </div>
+
+{% endblock %}

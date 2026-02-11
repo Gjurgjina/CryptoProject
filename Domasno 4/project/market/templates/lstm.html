@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+        <h2 class="mb-0">LSTM Forecast</h2>
+        <div class="text-secondary">{{ symbol }}</div>
+    </div>
+
+    <a href="javascript:history.back()" class="btn btn-outline-light btn-sm">
+        ← Back
+    </a>
+</div>
+
+<!-- METRICS -->
+<div class="card bg-black text-light p-3 mb-4">
+    <h5 class="mb-3">Model metrics</h5>
+
+    <div class="row g-3">
+        {% for key, value in result.metrics.items %}
+        <div class="col-6 col-md-3">
+            <div class="text-secondary small">{{ key }}</div>
+            <div class="fs-5 fw-semibold text-info">
+                {{ value }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- PREDICTION CHART -->
+<div class="card bg-black text-light p-3 mb-4">
+    <h5 class="mb-2">Real vs Predicted price</h5>
+
+    <div style="height: 360px;">
+        <canvas id="predictionChart"></canvas>
+    </div>
+</div>
+
+<!-- LAST PREDICTIONS TABLE -->
+<div class="card bg-black text-light p-3 mb-4">
+    <h5 class="mb-3">Last predictions</h5>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Real price</th>
+                    <th>Predicted price</th>
+                    <th>Diff</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for real, pred in result.pairs %}
+                <tr>
+                    <td>{{ real }}</td>
+                    <td>{{ pred }}</td>
+                    <td>
+                        {% if pred > real %}
+                            <span class="text-success">+{{ pred|floatformat:2|add:"-"|add:real }}</span>
+                        {% else %}
+                            <span class="text-danger">{{ pred|floatformat:2|add:"-"|add:real }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- FUTURE FORECAST -->
+<div class="card bg-black text-light p-3">
+    <h5 class="mb-3">Future forecast (next 7 days)</h5>
+
+    <div class="d-flex flex-wrap gap-3">
+        {% for p in result.future_close %}
+        <div class="px-3 py-2 bg-dark border rounded">
+            <div class="text-secondary small">Day {{ forloop.counter }}</div>
+            <div class="fw-semibold text-warning">
+                {{ p }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const real = [
+        {% for r, p in result.pairs %}
+            {{ r }},
+        {% endfor %}
+    ];
+
+    const predicted = [
+        {% for r, p in result.pairs %}
+            {{ p }},
+        {% endfor %}
+    ];
+
+    const labels = real.map((_, i) => `T-${real.length - i}`);
+
+    new Chart(document.getElementById("predictionChart"), {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: "Real price",
+                    data: real,
+                    borderColor: "#00e5ff",
+                    borderWidth: 3,
+                    tension: 0.3,
+                    pointRadius: 0
+                },
+                {
+                    label: "Predicted price",
+                    data: predicted,
+                    borderColor: "#ffc107",
+                    borderWidth: 2,
+                    borderDash: [6, 4],
+                    tension: 0.3,
+                    pointRadius: 0
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+                legend: { labels: { color: "#ddd" } }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "#aaa" },
+                    grid: { color: "rgba(255,255,255,0.06)" }
+                },
+                y: {
+                    ticks: { color: "#aaa" },
+                    grid: { color: "rgba(255,255,255,0.06)" }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

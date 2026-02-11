@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<a href="{% url 'market:detail' symbol %}" class="btn btn-outline-light btn-sm mb-3">← Back to Detail</a>
+
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+  <h2 class="mb-0">{{ symbol }} — Technical Analysis</h2>
+  <span class="text-secondary small">Charts: Price+MA+BB, RSI, MACD</span>
+</div>
+
+{% if error %}
+  <div class="alert alert-warning">{{ error }}</div>
+{% else %}
+
+<!-- TABS -->
+<ul class="nav nav-tabs mb-3" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-d" type="button" role="tab">1D</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-w" type="button" role="tab">1W</button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-m" type="button" role="tab">1M</button>
+  </li>
+</ul>
+
+{{ charts|json_script:"ta-charts" }}
+
+<div class="tab-content">
+
+  <!-- DAILY -->
+  <div class="tab-pane fade show active" id="tab-d" role="tabpanel">
+    {% include "ta_block.html" with block_title="Daily (1D)" block_data=daily block_key="daily" %}
+  </div>
+
+  <!-- WEEKLY -->
+  <div class="tab-pane fade" id="tab-w" role="tabpanel">
+    {% include "ta_block.html" with block_title="Weekly (1W)" block_data=weekly block_key="weekly" %}
+  </div>
+
+  <!-- MONTHLY -->
+  <div class="tab-pane fade" id="tab-m" role="tabpanel">
+    {% include "ta_block.html" with block_title="Monthly (1M)" block_data=monthly block_key="monthly" %}
+  </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  const chartsAll = JSON.parse(document.getElementById("ta-charts").textContent);
+
+  function makeLine(ctx, labels, seriesList) {
+    return new Chart(ctx, {
+      type: "line",
+      data: { labels, datasets: seriesList },
+      options: {
+        responsive: true,
+        interaction: { mode: "index", intersect: false },
+        plugins: { legend: { labels: { color: "#cbd5e1" } } },
+        scales: {
+          x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
+          y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
+        }
+      }
+    });
+  }
+
+  function makeBar(ctx, labels, datasets) {
+    return new Chart(ctx, {
+      type: "bar",
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        plugins: { legend: { labels: { color: "#cbd5e1" } } },
+        scales: {
+          x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
+          y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.12)" } },
+        }
+      }
+    });
+  }
+
+  function renderCharts(key) {
+    const data = chartsAll[key];
+    if (!data || data.error) return;
+
+    const labels = data.labels;
+
+    // Price + MA + BB (wow)
+    makeLine(
+      document.getElementById(`price_${key}`),
+      labels,
+      [
+        { label: "Close", data: data.close, tension: 0.25 },
+        { label: "SMA20", data: data.sma20, tension: 0.25 },
+        { label: "EMA20", data: data.ema20, tension: 0.25 },
+        { label: "BB Upper", data: data.bb_upper, tension: 0.25, borderDash: [6,4] },
+        { label: "BB Lower", data: data.bb_lower, tension: 0.25, borderDash: [6,4] },
+      ]
+    );
+
+    // RSI
+    makeLine(
+      document.getElementById(`rsi_${key}`),
+      labels,
+      [{ label: "RSI(14)", data: data.rsi, tension: 0.15 }]
+    );
+
+    // MACD (line + signal) and Histogram as bar
+    makeLine(
+      document.getElementById(`macd_${key}`),
+      labels,
+      [
+        { label: "MACD", data: data.macd, tension: 0.15 },
+        { label: "Signal", data: data.macd_signal, tension: 0.15 },
+      ]
+    );
+
+    makeBar(
+      document.getElementById(`hist_${key}`),
+      labels,
+      [{ label: "MACD Histogram", data: data.macd_hist }]
+    );
+
+    // Volume
+    makeBar(
+      document.getElementById(`vol_${key}`),
+      labels,
+      [{ label: "Volume", data: data.volume }]
+    );
+  }
+
+  // Render all once (tabs only hide)
+  ["daily", "weekly", "monthly"].forEach(renderCharts);
+</script>
+{% endblock %}

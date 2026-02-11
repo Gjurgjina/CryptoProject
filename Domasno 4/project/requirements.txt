@@ -1,0 +1,7 @@
+requests
+pandas
+numpy
+ta
+django
+scikit-learn
+tensorflow
